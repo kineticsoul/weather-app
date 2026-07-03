@@ -4,7 +4,7 @@ import { TodayCard } from '../components/TodayCard'
 import type { CurrentWeather } from '../types'
 
 const current: CurrentWeather = {
-    temperature: 25, description: 'Sunny', weatherCode: 113, humidity: 40, windSpeed: 12, feelslike: 20
+    temperature: 25, description: 'Sunny', weatherCode: 113, humidity: 40, windSpeed: 12, source: 'weatherstack'
 }
 
 describe('TodayCard', () => {

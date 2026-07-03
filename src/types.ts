@@ -5,7 +5,6 @@ export interface CurrentWeather {
     humidity: number
     windSpeed: number
     source: 'weatherstack' | 'open-meteo'
-    feelslike?: number
 }
 
 export type DayKind = 'history' | 'today' | 'forecast'

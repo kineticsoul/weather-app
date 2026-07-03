@@ -23,8 +23,7 @@ export function TodayCard({ current }: { current: CurrentWeather }) {
                     <p className="text-white/80">{current.description}</p>
                 </div>
             </div>
-            <dl className="mt-6 grid grid-cols-3 gap-3 text-sm">
-                <Stat label="Feels like" value={formatTemp(current.feelslike)} />
+            <dl className="mt-6 grid grid-cols-2 gap-4 text-sm">
                 <Stat label="Humidity" value={`${current.humidity}%`} />
                 <Stat label="Wind" value={`${current.windSpeed} km/h`} />
             </dl>

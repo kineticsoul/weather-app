@@ -10,7 +10,7 @@ interface WeatherStackRaw {
         weather_code?: number
         humidity: number
         wind_speed: number
-        feelslike: number
+
     }
 }
 
@@ -29,7 +29,6 @@ export function parseWeatherStack(data: WeatherStackRaw): CurrentWeather {
         description: currentWeatherData.weather_descriptions?.[0] ?? 'Unknown',
         weatherCode: currentWeatherData.weather_code ?? 0,
         humidity: currentWeatherData.humidity,
-        feelslike: currentWeatherData.feelslike,
         windSpeed: currentWeatherData.wind_speed,
         source: 'weatherstack',
     }
