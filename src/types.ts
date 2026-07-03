@@ -1,8 +1,19 @@
 export interface CurrentWeather {
     temperature: number
     description: string
-    feelslike: number
     weatherCode: number
     humidity: number
     windSpeed: number
+}
+
+export type DayKind = 'history' | 'today' | 'forecast'
+
+export interface DailyWeather {
+    date: string
+    tempMax: number
+    tempMin: number
+    weatherCode: number
+    precipitation: number
+    windMax: number
+    kind: DayKind
 }

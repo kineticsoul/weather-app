@@ -1,31 +1,34 @@
 import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
 import { fetchCurrentWeather } from '../api/weatherstack'
-import type { CurrentWeather } from '../types'
+import { fetchForecast } from '../api/openmeteo'
+import type { CurrentWeather, DailyWeather } from '../types'
 
 interface WeatherState {
     status: 'idle' | 'loading' | 'ready' | 'error'
     current: CurrentWeather | null
+    days: DailyWeather[]
     error: string | null
 }
 type WeatherAction =
     | { type: 'FETCH_START' }
-    | { type: 'FETCH_SUCCESS'; current: CurrentWeather }
+    | { type: 'FETCH_SUCCESS'; current: CurrentWeather; days: DailyWeather[] }
     | { type: 'FETCH_ERROR'; message: string }
 
-const initialState: WeatherState = { status: 'idle', current: null, error: null }
+const initialState: WeatherState = { status: 'idle', current: null, days: [], error: null }
 
 function weatherReducer(state: WeatherState, action: WeatherAction): WeatherState {
     switch (action.type) {
         case 'FETCH_START':
             return { ...state, status: 'loading', error: null }
         case 'FETCH_SUCCESS':
-            return { status: 'ready', current: action.current, error: null }
+            return { status: 'ready', current: action.current, days: action.days, error: null }
         case 'FETCH_ERROR':
             return { ...state, status: 'error', error: action.message }
         default:
             return state
     }
 }
+
 interface WeatherContextValue {
     state: WeatherState
 }
@@ -36,8 +39,8 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         dispatch({ type: 'FETCH_START' })
-        fetchCurrentWeather()
-            .then((current) => dispatch({ type: 'FETCH_SUCCESS', current }))
+        Promise.all([fetchCurrentWeather(), fetchForecast()])
+            .then(([current, days]) => dispatch({ type: 'FETCH_SUCCESS', current, days }))
             .catch(() => dispatch({ type: 'FETCH_ERROR', message: 'Could not load weather. Please try again.' }))
     }, [])
 
