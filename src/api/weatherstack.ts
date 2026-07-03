@@ -31,6 +31,7 @@ export function parseWeatherStack(data: WeatherStackRaw): CurrentWeather {
         humidity: currentWeatherData.humidity,
         feelslike: currentWeatherData.feelslike,
         windSpeed: currentWeatherData.wind_speed,
+        source: 'weatherstack',
     }
 }
 

@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useReducer, type ReactNode } from 'react'
 import { fetchCurrentWeather } from '../api/weatherstack'
-import { fetchForecast } from '../api/openmeteo'
+import { fetchOpenMeteo } from '../api/openmeteo'
 import type { CurrentWeather, DailyWeather } from '../types'
 
 interface WeatherState {
@@ -39,9 +39,18 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
 
     useEffect(() => {
         dispatch({ type: 'FETCH_START' })
-        Promise.all([fetchCurrentWeather(), fetchForecast()])
-            .then(([current, days]) => dispatch({ type: 'FETCH_SUCCESS', current, days }))
-            .catch(() => dispatch({ type: 'FETCH_ERROR', message: 'Could not load weather. Please try again.' }))
+            ; (async () => {
+                const [ws, om] = await Promise.allSettled([fetchCurrentWeather(), fetchOpenMeteo()])
+                if (om.status === 'rejected') {
+                    dispatch({ type: 'FETCH_ERROR', message: 'Could not load weather. Please try again.' })
+                    return
+                }
+                if (ws.status === 'rejected') {
+                    console.warn('WeatherStack unavailable; using Open-Meteo current:', ws.reason)
+                }
+                const current = ws.status === 'fulfilled' ? ws.value : om.value.current
+                dispatch({ type: 'FETCH_SUCCESS', current, days: om.value.days })
+            })()
     }, [])
 
     return <WeatherContext.Provider value={{ state }}>{children}</WeatherContext.Provider>

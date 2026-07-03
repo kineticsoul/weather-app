@@ -1,4 +1,4 @@
-import type { DailyWeather, DayKind } from '../types'
+import type { CurrentWeather, DailyWeather, DayKind } from '../types'
 import { JHB, PAST_DAYS, FORECAST_URL } from '../constants'
 
 interface OpenMeteoRaw {
@@ -10,6 +10,17 @@ interface OpenMeteoRaw {
         precipitation_sum: number[]
         wind_speed_10m_max: number[]
     }
+    current?: {
+        temperature_2m: number
+        weather_code: number
+        wind_speed_10m: number
+        relative_humidity_2m: number
+    }
+}
+
+export interface OpenMeteoResult {
+    days: DailyWeather[]
+    current: CurrentWeather
 }
 
 function kindForIndex(i: number): DayKind {
@@ -18,12 +29,12 @@ function kindForIndex(i: number): DayKind {
     return 'forecast'
 }
 
-export function parseForecast(data: OpenMeteoRaw): DailyWeather[] {
+export function parseOpenMeteo(data: OpenMeteoRaw): OpenMeteoResult {
     const daily = data.daily
     if (!daily || !Array.isArray(daily.time) || daily.time.length === 0) {
         throw new Error('Malformed Open-Meteo response')
     }
-    return daily.time.map((date, i) => ({
+    const days: DailyWeather[] = daily.time.map((date, i) => ({
         date,
         tempMax: daily.temperature_2m_max[i],
         tempMin: daily.temperature_2m_min[i],
@@ -32,18 +43,41 @@ export function parseForecast(data: OpenMeteoRaw): DailyWeather[] {
         windMax: daily.wind_speed_10m_max[i],
         kind: kindForIndex(i),
     }))
+
+    const c = data.current
+    const today = days[PAST_DAYS] ?? days[0]
+    const current: CurrentWeather = c
+        ? {
+            temperature: c.temperature_2m,
+            description: `Weather code ${c.weather_code}`, // placeholder — see Commit 10
+            weatherCode: c.weather_code,
+            humidity: c.relative_humidity_2m,
+            windSpeed: c.wind_speed_10m,
+            source: 'open-meteo',
+        }
+        : {
+            temperature: today.tempMax,
+            description: `Weather code ${today.weatherCode}`,
+            weatherCode: today.weatherCode,
+            humidity: 0,
+            windSpeed: today.windMax,
+            source: 'open-meteo',
+        }
+
+    return { days, current }
 }
 
-export async function fetchForecast(): Promise<DailyWeather[]> {
+export async function fetchOpenMeteo(): Promise<OpenMeteoResult> {
     const params = new URLSearchParams({
         latitude: String(JHB.latitude),
         longitude: String(JHB.longitude),
         daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max',
+        current: 'temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m',
         past_days: String(PAST_DAYS),
         forecast_days: '4',
         timezone: 'auto',
     })
     const res = await fetch(`${FORECAST_URL}?${params.toString()}`)
     if (!res.ok) throw new Error(`Open-Meteo failed with status ${res.status}`)
-    return parseForecast((await res.json()) as OpenMeteoRaw)
+    return parseOpenMeteo((await res.json()) as OpenMeteoRaw)
 }
