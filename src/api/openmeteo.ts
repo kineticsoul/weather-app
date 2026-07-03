@@ -1,5 +1,5 @@
 import { weatherCodeToInfo } from '../utils/weatherCodes'
-import type { CurrentWeather, DailyWeather, DayKind } from '../types'
+import type { CurrentWeather, DailyWeather, DayKind, Location } from '../types'
 import { JHB, PAST_DAYS, FORECAST_URL } from '../constants'
 
 interface OpenMeteoRaw {
@@ -68,17 +68,20 @@ export function parseOpenMeteo(data: OpenMeteoRaw): OpenMeteoResult {
     return { days, current }
 }
 
-export async function fetchOpenMeteo(): Promise<OpenMeteoResult> {
+export async function fetchOpenMeteo(
+    location: Location,
+    signal?: AbortSignal,
+): Promise<OpenMeteoResult> {
     const params = new URLSearchParams({
-        latitude: String(JHB.latitude),
-        longitude: String(JHB.longitude),
+        latitude: String(location.latitude),
+        longitude: String(location.longitude),
         daily: 'weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,wind_speed_10m_max',
         current: 'temperature_2m,weather_code,wind_speed_10m,relative_humidity_2m',
         past_days: String(PAST_DAYS),
         forecast_days: '4',
         timezone: 'auto',
     })
-    const res = await fetch(`${FORECAST_URL}?${params.toString()}`)
+    const res = await fetch(`${FORECAST_URL}?${params.toString()}`, { signal })
     if (!res.ok) throw new Error(`Open-Meteo failed with status ${res.status}`)
     return parseOpenMeteo((await res.json()) as OpenMeteoRaw)
 }

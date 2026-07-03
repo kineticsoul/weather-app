@@ -18,3 +18,10 @@ export interface DailyWeather {
     windMax: number
     kind: DayKind
 }
+
+export interface Location {
+    name: string
+    country: string
+    latitude: number
+    longitude: number
+}

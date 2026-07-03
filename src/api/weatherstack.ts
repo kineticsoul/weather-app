@@ -1,5 +1,5 @@
-import type { CurrentWeather } from '../types'
-import { DEFAULT_QUERY, WEATHERSTACK_URL } from '../constants'
+import type { CurrentWeather, Location } from '../types'
+import { WEATHERSTACK_URL } from '../constants'
 
 interface WeatherStackRaw {
     success?: boolean
@@ -34,11 +34,18 @@ export function parseWeatherStack(data: WeatherStackRaw): CurrentWeather {
     }
 }
 
-export async function fetchCurrentWeather(): Promise<CurrentWeather> {
+export async function fetchCurrentWeather(
+    location: Location,
+    signal?: AbortSignal,
+): Promise<CurrentWeather> {
     const key = getWeatherStackKey()
     if (!key) throw new Error('WeatherStack key not configured')
-    const params = new URLSearchParams({ access_key: key, query: DEFAULT_QUERY })
-    const res = await fetch(`${WEATHERSTACK_URL}?${params.toString()}`)
+    const params = new URLSearchParams({
+        access_key: key,
+        query: `${location.latitude},${location.longitude}`,
+        units: 'm',
+    })
+    const res = await fetch(`${WEATHERSTACK_URL}?${params.toString()}`, { signal })
     if (!res.ok) throw new Error(`WeatherStack failed with status ${res.status}`)
     return parseWeatherStack((await res.json()) as WeatherStackRaw)
 }
