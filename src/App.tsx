@@ -1,6 +1,6 @@
 import { WeatherProvider, useWeather } from './context/WeatherContext'
-import { TodayCard } from './components/TodayCard'
 import { CurrentWeatherPanel } from './components/CurrentWeatherPanel'
+import { SearchBar } from './components/SearchBar'
 import { DayGrid } from './components/DayGrid'
 import { Spinner } from './components/Spinner'
 import { ErrorMessage } from './components/ErrorMessage'
@@ -10,7 +10,10 @@ function WeatherView() {
 
   return (
     <div className="mx-auto max-w-3xl p-4">
-      <h1 className="mb-4 text-2xl font-bold">Weather</h1>
+      <header className="mb-4 space-y-4">
+        <h1 className="mb-4 text-2xl font-bold">Weather</h1>
+        <SearchBar />
+      </header>
       {state.status === 'loading' && <Spinner />}
       {state.status === 'error' && state.error && <ErrorMessage message={state.error} />}
       {state.status === 'ready' && state.current && state.selectedDate && (() => {

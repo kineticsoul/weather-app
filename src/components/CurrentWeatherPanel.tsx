@@ -9,6 +9,7 @@ interface Props {
 }
 
 export function CurrentWeatherPanel({ current, day, isToday }: Props) {
+    console.log('current', current)
     const when = isToday ? 'Today' : formatDate(day.date)
     const icon = isToday
         ? current.source === 'weatherstack'
