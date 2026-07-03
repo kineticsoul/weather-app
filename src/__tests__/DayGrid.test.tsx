@@ -15,7 +15,7 @@ const days: DailyWeather[] = [
 
 describe('DayGrid', () => {
     it('renders one listitem per day and marks today', () => {
-        render(<DayGrid days={days} />)
+        render(<DayGrid days={days} selectedDate='2026-03-03' onSelect={() => { }} />)
         expect(screen.getAllByRole('listitem')).toHaveLength(7)
         expect(screen.getByText('Today')).toBeInTheDocument()
     })

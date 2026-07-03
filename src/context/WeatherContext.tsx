@@ -8,20 +8,32 @@ interface WeatherState {
     current: CurrentWeather | null
     days: DailyWeather[]
     error: string | null
+    selectedDate: string | null
 }
 type WeatherAction =
     | { type: 'FETCH_START' }
     | { type: 'FETCH_SUCCESS'; current: CurrentWeather; days: DailyWeather[] }
     | { type: 'FETCH_ERROR'; message: string }
+    | { type: 'SELECT_DAY'; date: string }
 
-const initialState: WeatherState = { status: 'idle', current: null, days: [], error: null }
+const initialState: WeatherState = { status: 'idle', current: null, days: [], error: null, selectedDate: null }
 
 function weatherReducer(state: WeatherState, action: WeatherAction): WeatherState {
     switch (action.type) {
         case 'FETCH_START':
             return { ...state, status: 'loading', error: null }
-        case 'FETCH_SUCCESS':
-            return { status: 'ready', current: action.current, days: action.days, error: null }
+        case 'FETCH_SUCCESS': {
+            const today = action.days.find((d) => d.kind === 'today')
+            return {
+                status: 'ready',
+                current: action.current,
+                days: action.days,
+                selectedDate: today?.date ?? action.days[0]?.date ?? null,
+                error: null,
+            }
+        }
+        case 'SELECT_DAY':
+            return { ...state, selectedDate: action.date }
         case 'FETCH_ERROR':
             return { ...state, status: 'error', error: action.message }
         default:
@@ -31,6 +43,7 @@ function weatherReducer(state: WeatherState, action: WeatherAction): WeatherStat
 
 interface WeatherContextValue {
     state: WeatherState
+    selectDay: (date: string) => void
 }
 const WeatherContext = createContext<WeatherContextValue | null>(null)
 
@@ -53,7 +66,8 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
             })()
     }, [])
 
-    return <WeatherContext.Provider value={{ state }}>{children}</WeatherContext.Provider>
+    const selectDay = (date: string) => dispatch({ type: 'SELECT_DAY', date })
+    return <WeatherContext.Provider value={{ state, selectDay }}>{children}</WeatherContext.Provider>
 }
 
 export function useWeather(): WeatherContextValue {

@@ -1,22 +1,27 @@
 import { WeatherProvider, useWeather } from './context/WeatherContext'
 import { TodayCard } from './components/TodayCard'
+import { CurrentWeatherPanel } from './components/CurrentWeatherPanel'
 import { DayGrid } from './components/DayGrid'
 import { Spinner } from './components/Spinner'
 import { ErrorMessage } from './components/ErrorMessage'
 
 function WeatherView() {
-  const { state } = useWeather()
+  const { state, selectDay } = useWeather()
+
   return (
     <div className="mx-auto max-w-3xl p-4">
       <h1 className="mb-4 text-2xl font-bold">Weather</h1>
       {state.status === 'loading' && <Spinner />}
       {state.status === 'error' && state.error && <ErrorMessage message={state.error} />}
-      {state.status === 'ready' && state.current && (
-        <main className="space-y-4">
-          <TodayCard current={state.current} />
-          <DayGrid days={state.days} />
-        </main>
-      )}
+      {state.status === 'ready' && state.current && state.selectedDate && (() => {
+        const day = state.days.find((d) => d.date === state.selectedDate) ?? state.days[0]
+        return (
+          <main className="space-y-4">
+            <CurrentWeatherPanel current={state.current} day={day} isToday={day.kind === 'today'} />
+            <DayGrid days={state.days} selectedDate={state.selectedDate} onSelect={selectDay} />
+          </main>
+        )
+      })()}
     </div>
   )
 }
