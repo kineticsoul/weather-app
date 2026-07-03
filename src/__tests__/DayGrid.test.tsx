@@ -1,5 +1,6 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { DayGrid } from '../components/DayGrid'
 import type { DailyWeather } from '../types'
 
@@ -15,8 +16,21 @@ const days: DailyWeather[] = [
 
 describe('DayGrid', () => {
     it('renders one listitem per day and marks today', () => {
-        render(<DayGrid days={days} selectedDate='2026-03-03' onSelect={() => { }} />)
+        render(<DayGrid days={days} selectedDate="2026-07-02" onSelect={() => { }} />)
         expect(screen.getAllByRole('listitem')).toHaveLength(7)
         expect(screen.getByText('Today')).toBeInTheDocument()
+    })
+
+    it('marks exactly one tile as pressed', () => {
+        render(<DayGrid days={days} selectedDate="2026-07-02" onSelect={() => { }} />)
+        const pressed = screen.getAllByRole('button').filter((b) => b.getAttribute('aria-pressed') === 'true')
+        expect(pressed).toHaveLength(1)
+    })
+
+    it('calls onSelect when a tile is clicked', async () => {
+        const onSelect = vi.fn()
+        render(<DayGrid days={days} selectedDate="2026-07-02" onSelect={onSelect} />)
+        await userEvent.click(screen.getAllByRole('button')[4])
+        expect(onSelect).toHaveBeenCalledWith('2026-07-03')
     })
 })
