@@ -3,21 +3,29 @@ import { fetchCurrentWeather } from '../api/weatherstack'
 import type { CurrentWeather } from '../types'
 
 interface WeatherState {
+    status: 'idle' | 'loading' | 'ready' | 'error'
     current: CurrentWeather | null
+    error: string | null
 }
-type WeatherAction = { type: 'SET_CURRENT'; current: CurrentWeather }
+type WeatherAction =
+    | { type: 'FETCH_START' }
+    | { type: 'FETCH_SUCCESS'; current: CurrentWeather }
+    | { type: 'FETCH_ERROR'; message: string }
 
-const initialState: WeatherState = { current: null }
+const initialState: WeatherState = { status: 'idle', current: null, error: null }
 
 function weatherReducer(state: WeatherState, action: WeatherAction): WeatherState {
     switch (action.type) {
-        case 'SET_CURRENT':
-            return { ...state, current: action.current }
+        case 'FETCH_START':
+            return { ...state, status: 'loading', error: null }
+        case 'FETCH_SUCCESS':
+            return { status: 'ready', current: action.current, error: null }
+        case 'FETCH_ERROR':
+            return { ...state, status: 'error', error: action.message }
         default:
             return state
     }
 }
-
 interface WeatherContextValue {
     state: WeatherState
 }
@@ -27,7 +35,10 @@ export function WeatherProvider({ children }: { children: ReactNode }) {
     const [state, dispatch] = useReducer(weatherReducer, initialState)
 
     useEffect(() => {
-        fetchCurrentWeather().then((current) => dispatch({ type: 'SET_CURRENT', current }))
+        dispatch({ type: 'FETCH_START' })
+        fetchCurrentWeather()
+            .then((current) => dispatch({ type: 'FETCH_SUCCESS', current }))
+            .catch(() => dispatch({ type: 'FETCH_ERROR', message: 'Could not load weather. Please try again.' }))
     }, [])
 
     return <WeatherContext.Provider value={{ state }}>{children}</WeatherContext.Provider>
