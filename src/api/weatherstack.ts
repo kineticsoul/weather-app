@@ -1,7 +1,5 @@
 import type { CurrentWeather } from '../types'
-
-const WEATHERSTACK_URL = 'http://api.weatherstack.com/current'
-const DEFAULT_QUERY = 'Johannesburg'
+import { DEFAULT_QUERY, WEATHERSTACK_URL } from '../constants'
 
 interface WeatherStackRaw {
     success?: boolean

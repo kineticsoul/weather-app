@@ -1,3 +1,20 @@
+import { WeatherProvider, useWeather } from './context/WeatherContext'
+import { TodayCard } from './components/TodayCard'
+
+function WeatherView() {
+  const { state } = useWeather()
+  return (
+    <div className="mx-auto max-w-3xl p-4">
+      <h1 className="mb-4 text-2xl font-bold">Weather</h1>
+      {state.current && <TodayCard current={state.current} />}
+    </div>
+  )
+}
+
 export default function App() {
-  return <main className="mx-auto max-w-4xl px-4 py-8"><h1>Weather</h1></main>
+  return (
+    <WeatherProvider>
+      <WeatherView />
+    </WeatherProvider>
+  )
 }
