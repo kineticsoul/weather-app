@@ -1,3 +1,4 @@
+import { weatherCodeToInfo } from '../utils/weatherCodes'
 import type { CurrentWeather, DailyWeather, DayKind } from '../types'
 import { JHB, PAST_DAYS, FORECAST_URL } from '../constants'
 
@@ -49,7 +50,7 @@ export function parseOpenMeteo(data: OpenMeteoRaw): OpenMeteoResult {
     const current: CurrentWeather = c
         ? {
             temperature: c.temperature_2m,
-            description: `Weather code ${c.weather_code}`, // placeholder — see Commit 10
+            description: weatherCodeToInfo(c.weather_code).label,
             weatherCode: c.weather_code,
             humidity: c.relative_humidity_2m,
             windSpeed: c.wind_speed_10m,
@@ -57,7 +58,7 @@ export function parseOpenMeteo(data: OpenMeteoRaw): OpenMeteoResult {
         }
         : {
             temperature: today.tempMax,
-            description: `Weather code ${today.weatherCode}`,
+            description: weatherCodeToInfo(today.weatherCode).label,
             weatherCode: today.weatherCode,
             humidity: 0,
             windSpeed: today.windMax,

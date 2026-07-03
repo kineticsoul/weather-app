@@ -1,6 +1,6 @@
 import type { CurrentWeather } from '../types'
 import { formatTemp } from '../utils/format'
-import { describeToIcon } from '../utils/weatherCodes'
+import { describeToIcon, weatherCodeToInfo } from '../utils/weatherCodes'
 
 function Stat({ label, value }: { label: string; value: string }) {
     return (
@@ -17,7 +17,11 @@ export function TodayCard({ current }: { current: CurrentWeather }) {
         <section className="rounded-2xl bg-white/5 p-6">
             <h2 className="text-xl font-semibold">Today</h2>
             <div className="mt-4 flex items-center gap-4">
-                <span aria-hidden="true" className="text-6xl">{describeToIcon(current.description)}</span>
+                <span aria-hidden="true" className="text-6xl">
+                    {current.source === 'weatherstack'
+                        ? describeToIcon(current.description)
+                        : weatherCodeToInfo(current.weatherCode).icon}
+                </span>
                 <div>
                     <p className="text-5xl font-bold">{formatTemp(current.temperature)}</p>
                     <p className="text-white/80">{current.description}</p>
